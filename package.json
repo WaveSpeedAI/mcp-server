@@ -49,5 +49,8 @@
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
   },
-  "mcpName": "ai.wavespeed/mcp"
+  "mcpName": "ai.wavespeed/mcp",
+  "overrides": {
+    "tinypool": "^2.1.2"
+  }
 }
