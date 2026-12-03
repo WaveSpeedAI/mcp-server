@@ -39,11 +39,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # This tool runs with the registry DNS key, so it is pinned to one
+      # version and checked against a SHA-256 recorded here. To upgrade,
+      # change both values together: take the new hash from the release's
+      # .sigstore.json (verify the signature over the tarball digest) or
+      # from a tarball you downloaded and checked yourself — never from the
+      # same download the workflow is about to run.
       - name: Install mcp-publisher
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.21
+          MCP_PUBLISHER_SHA256: ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" -o "$RUNNER_TEMP/mcp-publisher.tar.gz"
-          tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          tarball="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "$tarball"
+          echo "${MCP_PUBLISHER_SHA256}  ${tarball}" | sha256sum -c -
+          tar -xzf "$tarball" -C "$RUNNER_TEMP" mcp-publisher
 
       - name: Wait for the npm release to be visible
         run: bash scripts/wait-for-npm.sh server.json
