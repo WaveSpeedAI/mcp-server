@@ -64,10 +64,12 @@ export type VideoModelKey =
   | 'seedance-2.0-mini'
   | 'wan-3.0'
   | 'wan-3.0-prime'
+  | 'happywan'
+  | 'happywan-prime'
   | 'kling-4.0'
   | 'minimax-h3'
 
-export type VideoFamily = 'seedance-2.5' | 'seedance-2.0' | 'wan-3.0' | 'kling-4.0' | 'minimax-h3'
+export type VideoFamily = 'seedance-2.5' | 'seedance-2.0' | 'wan-3.0' | 'happywan' | 'kling-4.0' | 'minimax-h3'
 export type VideoMode = 'generate' | 'edit' | 'extend'
 
 export type VideoModel = {
@@ -111,6 +113,13 @@ const wan = (id: VideoModelKey, label: string, base: string): VideoModel => ({
   resolutions: ['480p', '720p', '1080p'], defaultResolution: '720p', durations: [2, 30],
   aspectRatios: ['16:9', '9:16', '4:3', '3:4', '1:1'], audio: true, maxRefs: { images: 10, videos: 5, audios: 5 },
 })
+// HappyWan: Wan 3.0's endpoint set with a longer clip (2-45 s), 21:9, and a larger reference budget (50 images, 10 videos
+// and 10 audios, the videos and audios 45 s in total each). No prompt-expansion switch.
+const happywan = (id: VideoModelKey, label: string, base: string): VideoModel => ({
+  id, label, family: 'happywan', base, turbo: false, modes: ['generate', 'edit', 'extend'],
+  resolutions: ['480p', '720p', '1080p'], defaultResolution: '720p', durations: [2, 45],
+  aspectRatios: ['16:9', '9:16', '4:3', '3:4', '1:1', '21:9'], audio: true, maxRefs: { images: 50, videos: 10, audios: 10 },
+})
 
 /** In menu order; the first is the default. */
 export const VIDEO_MODELS: Record<VideoModelKey, VideoModel> = {
@@ -120,6 +129,8 @@ export const VIDEO_MODELS: Record<VideoModelKey, VideoModel> = {
   'seedance-2.5-turbo': seedance('seedance-2.5-turbo', 'Seedance 2.5 Turbo', 'bytedance/seedance-2.5', true, true),
   'seedance-2.5-flash': seedanceFlash('seedance-2.5-flash', 'Seedance 2.5 Flash', false),
   'seedance-2.5-flash-turbo': seedanceFlash('seedance-2.5-flash-turbo', 'Seedance 2.5 Flash Turbo', true),
+  'happywan': happywan('happywan', 'HappyWan', 'alibaba/happywan'),
+  'happywan-prime': happywan('happywan-prime', 'HappyWan Prime', 'alibaba/happywan-prime'),
   'seedance-2.0': seedance('seedance-2.0', 'Seedance 2.0', 'bytedance/seedance-2.0', false, false),
   'seedance-2.0-turbo': seedance('seedance-2.0-turbo', 'Seedance 2.0 Turbo', 'bytedance/seedance-2.0', true, false),
   'seedance-2.0-fast': seedance('seedance-2.0-fast', 'Seedance 2.0 Fast', 'bytedance/seedance-2.0-fast', false, false),
@@ -178,5 +189,5 @@ export function referenceFields(m: VideoModel): { images: string; videos: string
 
 /** Image-to-video follows the start image's frame on these families; the others take aspect_ratio. */
 export function imageToVideoTakesAspectRatio(m: VideoModel): boolean {
-  return m.family === 'seedance-2.0' || m.family === 'wan-3.0'
+  return m.family === 'seedance-2.0' || m.family === 'wan-3.0' || m.family === 'happywan'
 }
