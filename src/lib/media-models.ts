@@ -9,7 +9,7 @@
 
 // ------------------------------------------------------------------ images
 
-export type ImageModelKey = 'seedream-5-5' | 'seedream-5-pro' | 'nano-banana-2.1' | 'nano-banana-2' | 'nano-banana-pro' | 'gpt-image-2.6' | 'gpt-image-2.5' | 'gpt-image-2'
+export type ImageModelKey = 'seedream-5-5' | 'seedream-5-pro' | 'nano-banana-3' | 'nano-banana-2.1' | 'nano-banana-2' | 'nano-banana-pro' | 'gpt-image-2.6' | 'gpt-image-2.5' | 'gpt-image-2'
 
 export type ImageModel = {
   id: ImageModelKey
@@ -34,6 +34,7 @@ const image = (id: ImageModelKey, label: string, base: string, generate: string,
 export const IMAGE_MODELS: Record<ImageModelKey, ImageModel> = {
   'seedream-5-5': image('seedream-5-5', 'Seedream 5.5', 'bytedance/seedream-v5.5', '', ['1k', '1.5k', '2k', '3k'], WIDE_RATIOS, 10),
   'seedream-5-pro': image('seedream-5-pro', 'Seedream 5 Pro', 'bytedance/seedream-v5.0-pro', '', ['1k', '1.5k', '2k'], WIDE_RATIOS, 10),
+  'nano-banana-3': image('nano-banana-3', 'Nano Banana 3', 'google/nano-banana-3', 'text-to-image', ['1k', '2k', '4k', '8k'], NANO_BANANA_2_RATIOS, 14),
   'nano-banana-2.1': image('nano-banana-2.1', 'Nano Banana 2.1', 'google/nano-banana-2.1', 'text-to-image', ['1k', '2k', '4k'], NANO_BANANA_2_RATIOS, 14),
   'nano-banana-2': image('nano-banana-2', 'Nano Banana 2', 'google/nano-banana-2', 'text-to-image', ['0.5k', '1k', '2k', '4k'], NANO_BANANA_2_RATIOS, 14),
   'nano-banana-pro': image('nano-banana-pro', 'Nano Banana Pro', 'google/nano-banana-pro', 'text-to-image', ['1k', '2k', '4k'], NANO_BANANA_RATIOS, 14),
