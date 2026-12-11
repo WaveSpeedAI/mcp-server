@@ -16,7 +16,7 @@ describe('media models', () => {
     expect(DEFAULT_VIDEO_MODEL).toBe('wan-3.0');
     expect(IMAGE_MODEL_KEYS).toEqual(['seedream-5-5', 'seedream-5-pro', 'nano-banana-3', 'nano-banana-2.1', 'nano-banana-2', 'nano-banana-pro', 'gpt-image-2.6', 'gpt-image-2.5', 'gpt-image-2']);
     expect(VIDEO_MODEL_KEYS).toHaveLength(15);
-    expect(VIDEO_MODEL_KEYS.slice(0, 8)).toEqual(['wan-3.0', 'wan-3.0-prime', 'seedance-2.5', 'seedance-2.5-turbo', 'seedance-2.5-flash', 'seedance-2.5-flash-turbo', 'happywan', 'happywan-prime']);
+    expect(VIDEO_MODEL_KEYS.slice(0, 8)).toEqual(['wan-3.0', 'wan-3.0-prime', 'happywan', 'happywan-prime', 'seedance-2.5', 'seedance-2.5-turbo', 'seedance-2.5-flash', 'seedance-2.5-flash-turbo']);
   });
 
   it('names the endpoints each model runs on', () => {
