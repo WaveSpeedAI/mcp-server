@@ -216,8 +216,15 @@ describe('history, billings and usage', () => {
     expect(calls[0].url).toMatch(/\/api\/v3\/predictions$/);
     const b = calls[0].body;
     expect(b).toMatchObject({ page: 1, page_size: 5, status: 'failed' });
-    expect(b.model).toBeUndefined();
-    expect(Date.parse(b.created_before) - Date.parse(b.created_after)).toBe(24 * 60 * 60 * 1000);
+    expect(b.model_uuid).toBeUndefined();
+    expect(Date.parse(b.end_time) - Date.parse(b.start_time)).toBe(24 * 60 * 60 * 1000);
+  });
+
+  it('history sends the model filter as model_uuid', async () => {
+    const calls = capture();
+    await fetchHistory({ model: 'wavespeed-ai/z-image/turbo' });
+    expect(calls[0].body).toMatchObject({ model_uuid: 'wavespeed-ai/z-image/turbo' });
+    expect(calls[0].body.model).toBeUndefined();
   });
 
   it('billings maps filters to the v3 field names', async () => {

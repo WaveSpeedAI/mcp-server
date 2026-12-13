@@ -226,15 +226,15 @@ export const PREDICTION_STATUSES = ['created', 'processing', 'completed', 'faile
 // so default to the last 24 hours.
 export async function fetchHistory(
   query: { page?: number; pageSize?: number; model?: string; status?: string; createdAfter?: string; createdBefore?: string } = {},
-): Promise<{ page: number; items: HistoryItem[] }> {
+): Promise<{ page: number; has_more?: boolean; items: HistoryItem[] }> {
   const now = new Date();
   const body: Record<string, unknown> = {
     page: query.page ?? 1,
     page_size: query.pageSize ?? 20,
-    created_after: query.createdAfter ?? new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
-    created_before: query.createdBefore ?? now.toISOString(),
+    start_time: query.createdAfter ?? new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+    end_time: query.createdBefore ?? now.toISOString(),
   };
-  if (query.model) body.model = query.model;
+  if (query.model) body.model_uuid = query.model;
   if (query.status) body.status = query.status;
   return apiPost('/api/v3/predictions', body, { timeoutMs: GET_TIMEOUT_MS });
 }
