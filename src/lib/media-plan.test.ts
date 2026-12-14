@@ -132,6 +132,8 @@ const VIDEO_CATALOG = catalog({
   'wavespeed-ai/minimax-h3/reference-to-video': video({ reference_images: list(9), reference_videos: list(3), reference_audios: list(3) }),
   'kwaivgi/kling-v4.0/text-to-video': video(),
   'kwaivgi/kling-v4.0/reference-to-video': video({ images: list(10), videos: list(5), audios: list(3) }),
+  'alibaba/happywan/text-to-video': video(),
+  'alibaba/happywan/reference-to-video': video({ reference_images: list(50), reference_videos: list(10), reference_audios: list(10) }),
   'alibaba/wan-3.0/text-to-video': video(),
   'alibaba/wan-3.0/reference-to-video': video({ reference_images: list(10), reference_videos: list(5), reference_audios: list(5) }),
 });
@@ -139,7 +141,7 @@ const VIDEO_CATALOG = catalog({
 describe('planVideo', () => {
   it('is text to video on the default model, with its defaults spelled out', async () => {
     const plan = await planVideo({ prompt: 'a fox runs' }, 'generate', VIDEO_CATALOG);
-    expect(plan.modelId).toBe('alibaba/wan-3.0/text-to-video');
+    expect(plan.modelId).toBe('alibaba/happywan/text-to-video');
     expect(plan.mode).toBe('text to video');
     expect(plan.input).toEqual({ prompt: 'a fox runs', duration: 5, resolution: '720p', aspect_ratio: '16:9' });
     expect(plan.notes).toEqual([]);
@@ -154,7 +156,7 @@ describe('planVideo', () => {
     );
     // The default model is not swapped for one that offers 4k: the error names those models.
     await expect(planVideo({ prompt: 'p', resolution: '4k' }, 'generate', VIDEO_CATALOG)).rejects.toThrow(
-      /resolution 4k is not offered by alibaba\/wan-3\.0\/text-to-video; it takes 480p, 720p, 768p, 1080p\. Models that take it: .*seedance-2\.5\b/,
+      /resolution 4k is not offered by alibaba\/happywan\/text-to-video; it takes 480p, 720p, 768p, 1080p\. Models that take it: .*seedance-2\.5\b/,
     );
   });
 
@@ -211,9 +213,9 @@ describe('planVideo', () => {
     );
   });
 
-  it('keeps Wan 3.0, the default, for audio references, since it takes them', async () => {
+  it('keeps HappyWan, the default, for audio references, since it takes them', async () => {
     const plan = await planVideo({ prompt: 'p', reference_audios: ['https://x/a.mp3'] }, 'generate', VIDEO_CATALOG);
-    expect(plan.modelId).toBe('alibaba/wan-3.0/reference-to-video');
+    expect(plan.modelId).toBe('alibaba/happywan/reference-to-video');
   });
 
   it('refuses inputs the model cannot take in any mode and names who can, named or not', async () => {

@@ -123,10 +123,10 @@ const happywan = (id: VideoModelKey, label: string, base: string): VideoModel =>
 
 /** In menu order; the first is the default. */
 export const VIDEO_MODELS: Record<VideoModelKey, VideoModel> = {
-  'wan-3.0': wan('wan-3.0', 'Wan 3.0', 'alibaba/wan-3.0'),
-  'wan-3.0-prime': wan('wan-3.0-prime', 'Wan 3.0 Prime', 'alibaba/wan-3.0-prime'),
   'happywan': happywan('happywan', 'HappyWan', 'alibaba/happywan'),
   'happywan-prime': happywan('happywan-prime', 'HappyWan Prime', 'alibaba/happywan-prime'),
+  'wan-3.0': wan('wan-3.0', 'Wan 3.0', 'alibaba/wan-3.0'),
+  'wan-3.0-prime': wan('wan-3.0-prime', 'Wan 3.0 Prime', 'alibaba/wan-3.0-prime'),
   'seedance-2.5': seedance('seedance-2.5', 'Seedance 2.5', 'bytedance/seedance-2.5', false, true),
   'seedance-2.5-turbo': seedance('seedance-2.5-turbo', 'Seedance 2.5 Turbo', 'bytedance/seedance-2.5', true, true),
   'seedance-2.5-flash': seedanceFlash('seedance-2.5-flash', 'Seedance 2.5 Flash', false),
