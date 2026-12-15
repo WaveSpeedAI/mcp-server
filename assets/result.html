@@ -60,12 +60,12 @@
   var $ = function (id) { return document.getElementById(id); };
 
   function send(msg) { try { window.parent.postMessage(msg, "*"); } catch (e) {} }
-  function request(method, params) {
+  function request(method, params, timeout) {
     return new Promise(function (resolve, reject) {
       var id = nextId++;
       pending[id] = { resolve: resolve, reject: reject };
       send({ jsonrpc: "2.0", id: id, method: method, params: params || {} });
-      setTimeout(function () { if (pending[id]) { delete pending[id]; reject(new Error("timeout")); } }, 130000);
+      setTimeout(function () { if (pending[id]) { delete pending[id]; reject(new Error("timeout")); } }, timeout || 130000);
     });
   }
   function notify(method, params) { send({ jsonrpc: "2.0", method: method, params: params || {} }); }
@@ -88,8 +88,8 @@
     if (m.method === "ui/notifications/tool-input") { args = (m.params && m.params.arguments) || {}; showPrompt(); }
     else if (m.method === "ui/notifications/tool-result") { show(m.params || {}); }
     else if (m.method === "ui/notifications/host-context-changed") { applyContext(m.params || {}); }
-    else if (m.method === "ui/notifications/tool-cancelled") { pollToken++; setState("cancelled"); }
-    else if (m.method === "ui/resource-teardown" && m.id !== undefined) { pollToken++; send({ jsonrpc: "2.0", id: m.id, result: {} }); }
+    else if (m.method === "ui/notifications/tool-cancelled") { stopPolling(); render({ status: "cancelled", done: true }); }
+    else if (m.method === "ui/resource-teardown" && m.id !== undefined) { stopPolling(); send({ jsonrpc: "2.0", id: m.id, result: {} }); }
     else if (m.method === "ping" && m.id !== undefined) { send({ jsonrpc: "2.0", id: m.id, result: {} }); }
   });
 
@@ -227,8 +227,9 @@
       try { var parsed = JSON.parse(text); if (parsed && typeof parsed === "object") data = parsed; } catch (e) {}
       if (!data) data = result.isError ? { error: text || "The request failed." } : { note: text };
     }
+    stopPolling();
+    if (!current || current.id !== data.id) started = 0;
     current = data;
-    pollToken++;
     render(data);
     var running = data.status && !data.done && !data.error && ["created", "processing", "queued", "pending"].indexOf(data.status) >= 0;
     if (running && data.id) poll(data.id, pollToken);
@@ -278,23 +279,17 @@
     resize();
   }
 
-  // The card can no longer follow the run (the host refused its tool call, or it gave up): stop the timer and
-  // the spinner so it does not look as if it is still generating, and say where the result will appear.
-  function stopFollowing(message) {
+  var nextCheck;
+  function stopPolling() {
+    pollToken++;
+    clearTimeout(nextCheck);
     clearInterval(ticker);
-    var body = $("body");
-    if (!(current && (current.outputs || []).length)) {
-      body.textContent = "";
-      body.appendChild(el("p", "", "Started. This card stops here; the result appears when the assistant checks on the run."));
-      setState("submitted");
-    }
-    $("note").textContent = message; $("note").hidden = false; resize();
   }
 
   // Say what actually went wrong when the host refused the card's tool call, so it can be told apart from a timeout.
   function whyNot(err) {
     if (window.console) console.warn("wavespeed-result: get_prediction failed", err, "hostCapabilities:", hostCaps);
-    if (err && err.message === "timeout") return "no answer from this chat in 130 seconds";
+    if (err && err.message === "timeout") return "no answer from this chat in 15 seconds";
     var said = "this chat said: " + ((err && err.message) || "error") + (err && err.code !== undefined ? " [" + err.code + "]" : "");
     if (hostCaps && !hostCaps.serverTools) said += "; it does not declare tool calls for cards";
     return said;
@@ -304,43 +299,72 @@
   // window.openai.callTool when the standard call is refused. Both answer with the tool result (ChatGPT's may come back
   // as {structuredContent}, {content} or {result: "<json text>"}).
   function callServerTool(name, toolArgs) {
-    return request("tools/call", { name: name, arguments: toolArgs }).catch(function (err) {
+    return request("tools/call", { name: name, arguments: toolArgs }, 15000).catch(function (err) {
       var o = window.openai;
       if (!o || typeof o.callTool !== "function" || (err && err.message === "timeout")) throw err;
-      return Promise.resolve(o.callTool(name, toolArgs)).then(function (r) {
+      return new Promise(function (resolve, reject) {
+        var timer = setTimeout(function () { reject(new Error("timeout")); }, 15000);
+        Promise.resolve(o.callTool(name, toolArgs)).then(resolve, reject).finally(function () { clearTimeout(timer); });
+      }).then(function (r) {
         if (r && typeof r.result === "string" && !r.structuredContent && !r.content) {
           try { return { structuredContent: JSON.parse(r.result) }; } catch (e) { return { content: [{ type: "text", text: r.result }] }; }
         }
         return r;
-      }, function () { throw err; });
+      });
     });
   }
 
   // Keep asking the server while the run is going: this is what turns a video's wait into a card that fills in.
   function poll(id, token) {
-    var asked = 0;
-    (function again() {
-      if (token !== pollToken) return;
-      asked++;
-      callServerTool("get_prediction", { id: id, wait_seconds: 25 }).then(function (res) {
+    var failures = 0;
+    var refresh = el("button", "", "Refresh");
+    var hint = el("div", "note", "");
+    hint.setAttribute("role", "status");
+    $("actions").appendChild(refresh);
+    $("actions").appendChild(hint);
+    $("actions").hidden = false;
+    refresh.addEventListener("click", check);
+    function check() {
+      if (token !== pollToken || refresh.disabled) return;
+      clearTimeout(nextCheck);
+      refresh.disabled = true;
+      refresh.textContent = "Checking…";
+      callServerTool("get_prediction", { id: id, wait_seconds: 0 }).then(function (res) {
         if (token !== pollToken) return;
         var d = res && res.structuredContent;
-        if (!d) {
-          var text = ((res && res.content) || []).map(function (c) { return c && c.text || ""; }).join("");
+        if (!d && res && res.content) {
+          var text = res.content.map(function (c) { return c && c.text || ""; }).join("");
           try { d = JSON.parse(text); } catch (e) {}
         }
-        if (res && res.isError && !(d && d.error)) d = { error: ((res.content || [])[0] || {}).text || "The run failed." };
-        if (!d) { stopFollowing("Still running. Ask the assistant to check on it."); return; }
-        if (d.error || d.done || ["completed", "failed", "cancelled", "timeout", "deleted"].indexOf(d.status) >= 0) {
-          if (d.status && d.status !== "completed" && !d.error) d.error = "Prediction " + d.status + (d.error ? ": " + d.error : "");
-          current = d; render(d); return;
+        if (!d || (d.id && d.id !== id) || (!d.status && !d.done)) {
+          throw new Error("No prediction status returned");
         }
-        if (asked < 80) again(); else stopFollowing("Still running on the server. Ask the assistant to check on it.");
+        if (d.done || ["completed", "failed", "cancelled", "timeout", "deleted"].indexOf(d.status) >= 0) {
+          stopPolling();
+          d.done = true;
+          if (d.status && d.status !== "completed" && !d.error) d.error = "Prediction " + d.status;
+          current = d;
+          render(d);
+          return;
+        }
+        if (res.isError || d.error) throw new Error("Status unavailable");
+        current = d;
+        setState(d.status);
+        failures = 0;
+        hint.textContent = "";
+        nextCheck = setTimeout(check, Date.now() - started > 120000 ? 10000 : 3000);
       }).catch(function (err) {
         if (token !== pollToken) return;
-        stopFollowing("The card could not check on the run (" + whyNot(err) + "). Ask the assistant to check on it.");
+        failures++;
+        var delay = Math.min(60, 3 * Math.pow(2, failures - 1));
+        hint.textContent = "Could not refresh (" + whyNot(err) + "). Retrying in " + delay + " s.";
+        nextCheck = setTimeout(check, delay * 1000);
+      }).finally(function () {
+        refresh.disabled = false;
+        refresh.textContent = "Refresh";
       });
-    })();
+    }
+    check();
   }
 
   var lastHeight = 0;
