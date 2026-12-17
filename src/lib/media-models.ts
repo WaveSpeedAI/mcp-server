@@ -115,16 +115,16 @@ const wan = (id: VideoModelKey, label: string, base: string): VideoModel => ({
 })
 // HappyWan: Wan 3.0's endpoint set with a longer clip (2-45 s), 21:9, and a larger reference budget (50 images, 10 videos
 // and 10 audios, the videos and audios 45 s in total each). No prompt-expansion switch.
-const happywan = (id: VideoModelKey, label: string, base: string): VideoModel => ({
+const happywan = (id: VideoModelKey, label: string, base: string, resolutions: string[]): VideoModel => ({
   id, label, family: 'happywan', base, turbo: false, modes: ['generate', 'edit', 'extend'],
-  resolutions: ['480p', '720p', '1080p'], defaultResolution: '720p', durations: [2, 45],
+  resolutions, defaultResolution: '720p', durations: [2, 45],
   aspectRatios: ['16:9', '9:16', '4:3', '3:4', '1:1', '21:9'], audio: true, maxRefs: { images: 50, videos: 10, audios: 10 },
 })
 
 /** In menu order; the first is the default. */
 export const VIDEO_MODELS: Record<VideoModelKey, VideoModel> = {
-  'happywan': happywan('happywan', 'HappyWan', 'alibaba/happywan'),
-  'happywan-prime': happywan('happywan-prime', 'HappyWan Prime', 'alibaba/happywan-prime'),
+  'happywan': happywan('happywan', 'HappyWan', 'alibaba/happywan', ['480p', '720p', '1080p']),
+  'happywan-prime': happywan('happywan-prime', 'HappyWan Prime', 'alibaba/happywan-prime', ALL_RES),
   'wan-3.0': wan('wan-3.0', 'Wan 3.0', 'alibaba/wan-3.0'),
   'wan-3.0-prime': wan('wan-3.0-prime', 'Wan 3.0 Prime', 'alibaba/wan-3.0-prime'),
   'seedance-2.5': seedance('seedance-2.5', 'Seedance 2.5', 'bytedance/seedance-2.5', false, true),
