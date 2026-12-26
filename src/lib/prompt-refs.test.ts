@@ -7,6 +7,7 @@ describe('renameRefs', () => {
     const prompt = '@image 1 hugs @image2 while following @video 1';
     expect(renameRefs(prompt, input, 'wavespeed-ai/minimax-h3/reference-to-video')).toBe('<Picture 1> hugs <Picture 2> while following <Video 1>');
     expect(renameRefs(prompt, input, 'bytedance/seedance-2.5/text-to-video')).toBe('@Image 1 hugs @Image 2 while following @Video 1');
+    expect(renameRefs(prompt, input, 'bytedance/seedance-2.6-flash/reference-to-video')).toBe('@Image 1 hugs @Image 2 while following @Video 1');
     expect(renameRefs(prompt, input, 'alibaba/wan-3.0/reference-to-video')).toBe('Image 1 hugs Image 2 while following Video 1');
     expect(
       renameRefs(prompt, { images: input.reference_images, videos: input.reference_videos }, 'kwaivgi/kling-v4.0/reference-to-video'),

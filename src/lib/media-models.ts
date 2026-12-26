@@ -1,6 +1,6 @@
 // The image and video models the dedicated generate/edit tools offer: the
 // same list, in the same order, as the WaveSpeed /chat page (api-dashboard
-// lib/media-models.ts, checked 2026-11-15). The first of each is the default.
+// lib/media-models.ts, checked 2026-12-26). The first of each is the default.
 // This is a vendored copy: when /chat changes its models, change this file and
 // its test (src/lib/media-models.test.ts) with it. Capabilities mirror the
 // endpoints' input schemas; the tools still fit every request to the live
@@ -53,6 +53,8 @@ export function findImageModel(id: string | undefined): ImageModel {
 // ------------------------------------------------------------------ videos
 
 export type VideoModelKey =
+  | 'seedance-2.6'
+  | 'seedance-2.6-flash'
   | 'seedance-2.5-flash'
   | 'seedance-2.5-flash-turbo'
   | 'seedance-2.5'
@@ -108,6 +110,15 @@ const seedanceFlash = (id: VideoModelKey, label: string, turbo: boolean): VideoM
   durations: [4, 30], aspectRatios: SEEDANCE_ASPECTS, audio: true,
   maxRefs: { images: 10, videos: 5, audios: 5 },
 })
+// Seedance 2.6 shares 2.5's inputs, clip length (4-30 s) and edit source limit, so it sits in the 2.5 family. No 480p and
+// no turbo tier; Flash stops at 1080p and takes 2.5 Flash's smaller reference budget.
+const seedance26 = (flash: boolean): VideoModel => ({
+  id: flash ? 'seedance-2.6-flash' : 'seedance-2.6', label: flash ? 'Seedance 2.6 Flash' : 'Seedance 2.6',
+  family: 'seedance-2.5', base: flash ? 'bytedance/seedance-2.6-flash' : 'bytedance/seedance-2.6', turbo: false,
+  modes: ['generate', 'edit', 'extend'], resolutions: flash ? ['720p', '1080p'] : ['720p', '1080p', '4k'], defaultResolution: '720p',
+  durations: [4, 30], aspectRatios: SEEDANCE_ASPECTS, audio: true,
+  maxRefs: flash ? { images: 10, videos: 5, audios: 5 } : { images: 30, videos: 10, audios: 10 },
+})
 const wan = (id: VideoModelKey, label: string, base: string): VideoModel => ({
   id, label, family: 'wan-3.0', base, turbo: false, modes: ['generate', 'edit', 'extend'],
   resolutions: ['480p', '720p', '1080p'], defaultResolution: '720p', durations: [2, 30],
@@ -127,6 +138,8 @@ export const VIDEO_MODELS: Record<VideoModelKey, VideoModel> = {
   'happywan-prime': happywan('happywan-prime', 'HappyWan Prime', 'alibaba/happywan-prime', ALL_RES),
   'wan-3.0': wan('wan-3.0', 'Wan 3.0', 'alibaba/wan-3.0'),
   'wan-3.0-prime': wan('wan-3.0-prime', 'Wan 3.0 Prime', 'alibaba/wan-3.0-prime'),
+  'seedance-2.6': seedance26(false),
+  'seedance-2.6-flash': seedance26(true),
   'seedance-2.5': seedance('seedance-2.5', 'Seedance 2.5', 'bytedance/seedance-2.5', false, true),
   'seedance-2.5-turbo': seedance('seedance-2.5-turbo', 'Seedance 2.5 Turbo', 'bytedance/seedance-2.5', true, true),
   'seedance-2.5-flash': seedanceFlash('seedance-2.5-flash', 'Seedance 2.5 Flash', false),

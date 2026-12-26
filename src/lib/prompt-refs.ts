@@ -32,7 +32,7 @@ const SYNTAXES: Array<[RegExp, Syntax]> = [
   [/^wavespeed-ai\/minimax-h3(-[a-z0-9]+)?\//, { tag: (k, n) => `<${k === 'image' ? 'Picture' : word(k)} ${n}>`, inputVideo: null }],
   [/^kwaivgi\/kling-v4\.0\/(reference-to-video|video-edit)/, { tag: (k, n) => `@${word(k)}${n}` }],
   [/^alibaba\/(wan-3\.0|happywan)/, { tag: (k, n) => `${word(k)} ${n}` }],
-  [/^bytedance\/seedance-2\.[05]/, { tag: (k, n) => `@${word(k)} ${n}` }],
+  [/^bytedance\/seedance-2\./, { tag: (k, n) => `@${word(k)} ${n}` }],
 ];
 
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
