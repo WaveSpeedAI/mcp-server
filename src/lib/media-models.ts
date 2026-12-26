@@ -110,12 +110,12 @@ const seedanceFlash = (id: VideoModelKey, label: string, turbo: boolean): VideoM
   durations: [4, 30], aspectRatios: SEEDANCE_ASPECTS, audio: true,
   maxRefs: { images: 10, videos: 5, audios: 5 },
 })
-// Seedance 2.6 shares 2.5's inputs, clip length (4-30 s) and edit source limit, so it sits in the 2.5 family. No 480p and
-// no turbo tier; Flash stops at 1080p and takes 2.5 Flash's smaller reference budget.
+// Seedance 2.6 shares 2.5's inputs, clip length (4-30 s) and edit source limit, so it sits in the 2.5 family. No
+// turbo tier; 2.6 starts at 720p, Flash runs 480p to 1080p and takes 2.5 Flash's smaller reference budget.
 const seedance26 = (flash: boolean): VideoModel => ({
   id: flash ? 'seedance-2.6-flash' : 'seedance-2.6', label: flash ? 'Seedance 2.6 Flash' : 'Seedance 2.6',
   family: 'seedance-2.5', base: flash ? 'bytedance/seedance-2.6-flash' : 'bytedance/seedance-2.6', turbo: false,
-  modes: ['generate', 'edit', 'extend'], resolutions: flash ? ['720p', '1080p'] : ['720p', '1080p', '4k'], defaultResolution: '720p',
+  modes: ['generate', 'edit', 'extend'], resolutions: flash ? ['480p', '720p', '1080p'] : ['720p', '1080p', '4k'], defaultResolution: '720p',
   durations: [4, 30], aspectRatios: SEEDANCE_ASPECTS, audio: true,
   maxRefs: flash ? { images: 10, videos: 5, audios: 5 } : { images: 30, videos: 10, audios: 10 },
 })

@@ -55,7 +55,7 @@ describe('media models', () => {
       extend: 'bytedance/seedance-2.6-flash/video-extend',
     });
     expect(VIDEO_MODELS['seedance-2.6'].resolutions).toEqual(['720p', '1080p', '4k']);
-    expect(VIDEO_MODELS['seedance-2.6-flash'].resolutions).toEqual(['720p', '1080p']);
+    expect(VIDEO_MODELS['seedance-2.6-flash'].resolutions).toEqual(['480p', '720p', '1080p']);
     expect(VIDEO_MODELS['seedance-2.5-flash'].resolutions).toEqual(['480p', '720p', '1080p', '4k']);
     expect(VIDEO_MODELS['seedance-2.5-flash-turbo'].resolutions).toEqual(['720p', '1080p']);
     expect(videoEndpoints(VIDEO_MODELS['minimax-h3']).reference).toBe('wavespeed-ai/minimax-h3/reference-to-video');
