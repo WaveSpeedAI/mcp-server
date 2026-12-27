@@ -666,7 +666,7 @@ export function createServer(): McpServer {
     'list_predictions',
     'List past predictions (run history), newest window first. Defaults to the last 24 hours; pass since/until (ISO or YYYY-MM-DD) for other ranges. Use get_prediction with an id for one task in full.',
     {
-      page: z.number().int().min(1).default(1),
+      page: z.number().int().min(1).max(100).default(1).describe('Page number; for older records past page 100, narrow since/until'),
       limit: z.number().int().min(1).max(100).default(20).describe('Page size'),
       model: z.string().optional().describe('Filter by model ID'),
       status: z.enum(PREDICTION_STATUSES as [string, ...string[]]).optional(),
@@ -692,7 +692,7 @@ export function createServer(): McpServer {
     'list_billings',
     'List itemized charges and refunds (billing records). Requires an API key with Billing access.',
     {
-      page: z.number().int().min(1).default(1),
+      page: z.number().int().min(1).max(100).default(1).describe('Page number; for older records past page 100, narrow since/until'),
       limit: z.number().int().min(1).max(100).default(20).describe('Page size'),
       type: z.enum(['deduct', 'refund']).optional(),
       model: z.string().optional().describe('Filter by model ID as list_models returns it, e.g. bytedance/seedream-v5.0-pro'),
