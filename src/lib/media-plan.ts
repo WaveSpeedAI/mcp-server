@@ -11,7 +11,6 @@ import {
   IMAGE_MODEL_KEYS,
   VIDEO_MODELS,
   VIDEO_MODEL_KEYS,
-  referenceFields,
   videoEndpoints,
   type ImageModelKey,
   type VideoModelKey,
@@ -201,8 +200,7 @@ export interface VideoArgs {
 const MODE_LABEL = { text: 'text to video', image: 'image to video', reference: 'reference to video', edit: 'video edit', extend: 'video extend' } as const;
 type Mode = keyof typeof MODE_LABEL;
 
-// Reference media goes under reference_* on most models and under images, videos, audios on Kling 4.0 (referenceFields).
-const OPTIONAL_INPUTS = ['reference_images', 'reference_videos', 'reference_audios', 'images', 'videos', 'audios', 'last_image'] as const;
+const OPTIONAL_INPUTS = ['reference_images', 'reference_videos', 'reference_audios', 'last_image'] as const;
 
 function videoModelKey(named?: string): VideoModelKey {
   if (named === undefined || named === '') return DEFAULT_VIDEO_MODEL;
@@ -244,8 +242,7 @@ export async function planVideo(args: VideoArgs, action: VideoAction, propsOf: P
   // H3's native 768p tier is the counterpart of other models' 720p default.
   const resolution = key === 'minimax-h3' && (args.resolution == null || args.resolution === '' || args.resolution === '720p') ? '768p' : args.resolution;
   const base = { prompt: args.prompt, resolution };
-  const names = referenceFields(model);
-  const refs = { [names.images]: refImages, [names.videos]: refVideos, [names.audios]: refAudios };
+  const refs = { reference_images: refImages, reference_videos: refVideos, reference_audios: refAudios };
 
   interface Candidate {
     mode: Mode;
@@ -253,7 +250,7 @@ export async function planVideo(args: VideoArgs, action: VideoAction, propsOf: P
   }
   let candidates: Candidate[];
   if (action === 'edit') {
-    candidates = [{ mode: 'edit', wanted: { ...base, video, [names.images]: refImages, [names.audios]: refAudios } }];
+    candidates = [{ mode: 'edit', wanted: { ...base, video, reference_images: refImages, reference_audios: refAudios } }];
   } else if (action === 'extend') {
     candidates = [{ mode: 'extend', wanted: { ...base, video, duration: args.duration, last_image: lastFrame } }];
   } else if (firstFrame) {

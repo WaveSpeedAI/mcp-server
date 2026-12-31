@@ -10,7 +10,7 @@ describe('renameRefs', () => {
     expect(renameRefs(prompt, input, 'bytedance/seedance-2.6-flash/reference-to-video')).toBe('@Image 1 hugs @Image 2 while following @Video 1');
     expect(renameRefs(prompt, input, 'alibaba/wan-3.0/reference-to-video')).toBe('Image 1 hugs Image 2 while following Video 1');
     expect(
-      renameRefs(prompt, { images: input.reference_images, videos: input.reference_videos }, 'kwaivgi/kling-v4.0/reference-to-video'),
+      renameRefs(prompt, input, 'kwaivgi/kling-v4.0/reference-to-video'),
     ).toBe('@Image1 hugs @Image2 while following @Video1');
   });
 

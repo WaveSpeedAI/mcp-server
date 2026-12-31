@@ -60,9 +60,8 @@ export function promptRefs(input: Record<string, unknown>, modelId: string): Pro
   add(input.video, 'video', syntax && syntax.inputVideo !== undefined ? { name: syntax.inputVideo, plain: 'the input video' } : undefined);
   list(input.images).forEach((u) => add(u, 'image'));
   list(input.reference_images).forEach((u) => add(u, 'image'));
-  list(input.reference_videos).concat(list(input.videos)).forEach((u) => add(u, 'video'));
+  list(input.reference_videos).forEach((u) => add(u, 'video'));
   list(input.reference_audios).forEach((u) => add(u, 'audio'));
-  list(input.audios).forEach((u) => add(u, 'audio'));
   add(input.image, 'image', { name: null, plain: 'the first frame' });
   add(input.last_image, 'image', { name: null, plain: 'the last frame' });
   return refs;

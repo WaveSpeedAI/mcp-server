@@ -131,7 +131,7 @@ const VIDEO_CATALOG = catalog({
   'wavespeed-ai/minimax-h3/text-to-video': video(),
   'wavespeed-ai/minimax-h3/reference-to-video': video({ reference_images: list(9), reference_videos: list(3), reference_audios: list(3) }),
   'kwaivgi/kling-v4.0/text-to-video': video(),
-  'kwaivgi/kling-v4.0/reference-to-video': video({ images: list(10), videos: list(5), audios: list(3) }),
+  'kwaivgi/kling-v4.0/reference-to-video': video({ reference_images: list(10), reference_videos: list(5), reference_audios: list(3) }),
   'alibaba/happywan/text-to-video': video(),
   'alibaba/happywan/reference-to-video': video({ reference_images: list(50), reference_videos: list(10), reference_audios: list(10) }),
   'alibaba/wan-3.0/text-to-video': video(),
@@ -187,8 +187,7 @@ describe('planVideo', () => {
     expect(h3.input.resolution).toBe('768p'); // H3's native tier stands in for 720p
     const kling = await planVideo({ prompt: 'p', model: 'kling-4.0', reference_images: ['https://x/a.png'] }, 'generate', VIDEO_CATALOG);
     expect(kling.modelId).toBe('kwaivgi/kling-v4.0/reference-to-video');
-    expect(kling.input.images).toEqual(['https://x/a.png']);
-    expect(kling.input).not.toHaveProperty('reference_images');
+    expect(kling.input.reference_images).toEqual(['https://x/a.png']);
   });
 
   it('puts Seedance references on reference to video, up to its own limits', async () => {

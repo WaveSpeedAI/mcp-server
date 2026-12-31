@@ -193,13 +193,6 @@ export function videoEndpoints(m: VideoModel): VideoEndpoints {
   }
 }
 
-/** The input names a model takes its reference media under (Kling 4.0 drops the reference_ prefix). */
-export function referenceFields(m: VideoModel): { images: string; videos: string; audios: string } {
-  return m.family === 'kling-4.0'
-    ? { images: 'images', videos: 'videos', audios: 'audios' }
-    : { images: 'reference_images', videos: 'reference_videos', audios: 'reference_audios' }
-}
-
 /** Image-to-video follows the start image's frame on these families; the others take aspect_ratio. */
 export function imageToVideoTakesAspectRatio(m: VideoModel): boolean {
   return m.family === 'seedance-2.0' || m.family === 'wan-3.0' || m.family === 'happywan'
